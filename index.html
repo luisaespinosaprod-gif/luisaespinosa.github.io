@@ -1410,7 +1410,12 @@ footer{
    ═══════════════════════════════════════ */
 
 function vimeoEmbed(id, h, params='autoplay=1&muted=1&loop=1&background=1&controls=0') {
-  return `https://player.vimeo.com/video/${id}?h=${h}&${params}`;
+  return `https://player.vimeo.com/video/${id}?${h ? `h=${h}&` : ''}${params}`;
+}
+
+// Los vídeos ocultos llevan hash (h); los públicos no
+function vimeoHashParam(clip) {
+  return clip.h ? `h=${clip.h}&` : '';
 }
 
 // CAMPAÑAS
@@ -1558,6 +1563,34 @@ const REALIZACION = [
       { type:'vimeo', id:'1223038312', h:'50d06fa238', ratio:'9/16' },
     ],
     text: ''
+  },
+  {
+    id: 'soundance',
+    title: 'SOUNDANCE — AFTERMOVIE',
+    season: '',
+    client: 'Soundance',
+    roles: '',
+    year: '',
+    gridThumb: null,
+    clips: [
+      { type:'vimeo', id:'1238435695', ratio:'9/16' },
+    ],
+    mainClip: 0,
+    text: ''
+  },
+  {
+    id: 'malditos-barberos',
+    title: 'MALDITOS BARBEROS',
+    season: '',
+    client: 'Malditos Barberos',
+    roles: '',
+    year: '',
+    gridThumb: null,
+    clips: [
+      { type:'vimeo', id:'1238435696', ratio:'9/16' },
+    ],
+    mainClip: 0,
+    text: ''
   }
 ];
 
@@ -1601,7 +1634,7 @@ const vimeoThumbCache = {};
 function vimeoThumb(clip) {
   const key = `${clip.id}/${clip.h}`;
   if (!vimeoThumbCache[key]) {
-    const url = encodeURIComponent(`https://vimeo.com/${clip.id}/${clip.h}`);
+    const url = encodeURIComponent(`https://vimeo.com/${clip.id}${clip.h ? `/${clip.h}` : ''}`);
     vimeoThumbCache[key] = fetch(`https://vimeo.com/api/oembed.json?url=${url}`)
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(d => {
@@ -1667,7 +1700,7 @@ function makeVideoCard({ clip, project, onClick, playHint = false }) {
   // Vídeo / imagen según tipo
   if (clip.type === 'vimeo') {
     const iframe = document.createElement('iframe');
-    iframe.dataset.src = `https://player.vimeo.com/video/${clip.id}?h=${clip.h}&autoplay=1&loop=1&muted=1&background=1&autopause=0`;
+    iframe.dataset.src = `https://player.vimeo.com/video/${clip.id}?${vimeoHashParam(clip)}autoplay=1&loop=1&muted=1&background=1&autopause=0`;
     iframe.frameBorder = '0';
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;
@@ -1861,7 +1894,7 @@ function openProject(id) {
    ═══════════════════════════════════════ */
 function playerUrl(clip) {
   if (clip.type === 'vimeo') {
-    return `https://player.vimeo.com/video/${clip.id}?h=${clip.h}&autoplay=1&muted=0&controls=1&title=0&byline=0&portrait=0&playsinline=1`;
+    return `https://player.vimeo.com/video/${clip.id}?${vimeoHashParam(clip)}autoplay=1&muted=0&controls=1&title=0&byline=0&portrait=0&playsinline=1`;
   }
   if (clip.type === 'youtube') {
     return `https://www.youtube.com/embed/${clip.id}?autoplay=1&controls=1&rel=0&playsinline=1${clip.extraParams || ''}`;
