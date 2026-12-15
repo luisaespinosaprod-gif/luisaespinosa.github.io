@@ -1904,7 +1904,23 @@ function openProject(id) {
 
   document.getElementById('project-overlay').classList.add('open');
   document.getElementById('project-overlay').scrollTop = 0;
+  fitProjectTitle();
 }
+
+/* El título parte del tamaño del CSS y se reduce hasta que su palabra más
+   larga cabe en la columna, para no invadir el carrusel ni partir palabras */
+function fitProjectTitle() {
+  const t = document.getElementById('pj-title');
+  if (!document.getElementById('project-overlay').classList.contains('open')) return;
+  t.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(t).fontSize);
+  while (t.scrollWidth > t.clientWidth && size > 20) {
+    size -= 1;
+    t.style.fontSize = size + 'px';
+  }
+}
+window.addEventListener('resize', fitProjectTitle);
+document.fonts && document.fonts.ready.then(fitProjectTitle);
 
 /* ═══════════════════════════════════════
    REPRODUCTOR CON SONIDO
