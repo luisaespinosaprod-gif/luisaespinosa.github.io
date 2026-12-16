@@ -1322,13 +1322,13 @@ footer{
   <section id="sobre">
     <div class="about-photos" id="about-photos">
       <div class="about-photos-slide active">
-        <img src="img/WORK-2.jpeg" alt="Luisa Espinosa">
+        <img src="img/web/WORK-2.jpg" alt="Luisa Espinosa" loading="lazy" decoding="async">
       </div>
       <div class="about-photos-slide">
-        <img src="img/WORK-1.jpeg" alt="Luisa Espinosa">
+        <img src="img/web/WORK-1.jpg" alt="Luisa Espinosa" loading="lazy" decoding="async">
       </div>
       <div class="about-photos-slide">
-        <img src="img/urban-g-6.png" alt="Luisa Espinosa">
+        <img src="img/web/urban-g-6.jpg" alt="Luisa Espinosa" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="about-text">
@@ -1499,7 +1499,7 @@ const REALIZACION = [
     // gridThumb: null → usa clips[0] como thumbnail del grid
     gridThumb: null,
     clips: [
-      { type:'youtube', id:'-CoIER4wWmE', extraParams:'&start=1', thumb:'img/THUMB_HLGNS.png', ratio:'16/9' }
+      { type:'youtube', id:'-CoIER4wWmE', extraParams:'&start=1', thumb:'img/web/THUMB_HLGNS.jpg', ratio:'16/9' }
     ],
     mainClip: 0,
     text: 'Co-dirección y dirección de fotografía para videoclip musical.'
@@ -1618,11 +1618,11 @@ const REALIZACION = [
 const CONTENIDO_ITEMS = [
   { type:'vimeo', id:'1223056439', h:'d6bd6bd515', ratio:'9/16' },
   { type:'vimeo', id:'1223056150', h:'c99f8b320c', ratio:'9/16' },
-  { type:'link', platform:'TikTok', href:'https://www.tiktok.com/@radiantwatchesandjewels/video/7480215341386304790', thumb:'img/Martaent.png', ratio:'9/16' },
-  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DOVT7WCj2hn/', thumb:'img/BACK-TO-WORK.png', ratio:'9/16' },
-  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DKueMlWM9ze/', thumb:'img/BOLSA-GIGANTE.png', ratio:'9/16' },
-  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DIvmh6AIzNR/', thumb:'img/SANT-JORDI.png', ratio:'9/16' },
-  { type:'link', platform:'TikTok', href:'https://www.tiktok.com/@radiantwatchesandjewels/video/7552940459786554646', thumb:'img/RadiantIconsBTS.png', ratio:'9/16' },
+  { type:'link', platform:'TikTok', href:'https://www.tiktok.com/@radiantwatchesandjewels/video/7480215341386304790', thumb:'img/web/Martaent.jpg', ratio:'9/16' },
+  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DOVT7WCj2hn/', thumb:'img/web/BACK-TO-WORK.jpg', ratio:'9/16' },
+  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DKueMlWM9ze/', thumb:'img/web/BOLSA-GIGANTE.jpg', ratio:'9/16' },
+  { type:'link', platform:'Instagram', href:'https://www.instagram.com/reel/DIvmh6AIzNR/', thumb:'img/web/SANT-JORDI.jpg', ratio:'9/16' },
+  { type:'link', platform:'TikTok', href:'https://www.tiktok.com/@radiantwatchesandjewels/video/7552940459786554646', thumb:'img/web/RadiantIconsBTS.jpg', ratio:'9/16' },
   { type:'vimeo', id:'1223056402', h:'e946738954', ratio:'9/16' },
   { type:'vimeo', id:'1223053356', h:'ece6b8f384', ratio:'9/16' },
   { type:'vimeo', id:'1223056577', h:'2871c77571', ratio:'9/16' },
@@ -1635,18 +1635,34 @@ const CONTENIDO_ITEMS = [
 
 /* Lazy-load: los iframes de Vimeo/YouTube guardan su URL en data-src y no
    cargan hasta que la tarjeta está a punto de entrar en pantalla — evita
-   que la home dispare ~28 reproductores a la vez al cargar. */
+   que la home dispare ~28 reproductores a la vez al cargar. Al alejarse de
+   la pantalla se descargan otra vez, así solo funcionan los que se ven. */
 const lazyVideoObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const iframe = entry.target.querySelector('iframe[data-src]');
-    if (iframe) {
-      iframe.src = iframe.dataset.src;
-      iframe.removeAttribute('data-src');
-    }
-    lazyVideoObserver.unobserve(entry.target);
+    if (entry.isIntersecting) loadPreview(entry.target);
+    else unloadPreview(entry.target);
   });
 }, { rootMargin: '600px 0px' });
+
+function loadPreview(container) {
+  const iframe = container.querySelector('iframe[data-src]');
+  if (!iframe) return;
+  hidePosterWhenPlaying(iframe, container._poster, container._clip);
+  iframe.src = iframe.dataset.src;
+  iframe.removeAttribute('data-src');
+}
+
+/* Cambia el reproductor por un iframe vacío (deja de descargar y de
+   reproducir) y vuelve a mostrar la portada hasta que la tarjeta reaparezca */
+function unloadPreview(container) {
+  const iframe = container.querySelector('iframe[src]');
+  if (!iframe) return;
+  const empty = iframe.cloneNode(false);
+  empty.removeAttribute('src');
+  empty.dataset.src = iframe.getAttribute('src');
+  iframe.replaceWith(empty);
+  container._poster.classList.remove('is-hidden');
+}
 
 /* Portadas: Vimeo da la miniatura de cada vídeo (también de los ocultos con
    hash) vía oEmbed; se pide al tamaño justo para el ratio del clip. */
@@ -1671,6 +1687,8 @@ function makePoster(clip) {
   const img = document.createElement('img');
   img.className = 'video-poster';
   img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
   if (clip.type === 'youtube') {
     img.src = clip.thumb || `https://i.ytimg.com/vi/${clip.id}/hqdefault.jpg`;
   } else if (clip.type === 'vimeo') {
@@ -1725,17 +1743,17 @@ function makeVideoCard({ clip, project, onClick, playHint = false }) {
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;
     container.appendChild(iframe);
-    const poster = makePoster(clip);
-    container.appendChild(poster);
-    hidePosterWhenPlaying(iframe, poster, clip);
+    container._poster = makePoster(clip);
+    container._clip = clip;
+    container.appendChild(container._poster);
     lazyVideoObserver.observe(container);
   } else if (clip.type === 'youtube') {
     const extra = clip.extraParams || '';
     const iframe = makeYouTubeIframe(clip.id, extra);
     container.appendChild(iframe);
-    const poster = makePoster(clip);
-    container.appendChild(poster);
-    hidePosterWhenPlaying(iframe, poster, clip);
+    container._poster = makePoster(clip);
+    container._clip = clip;
+    container.appendChild(container._poster);
     lazyVideoObserver.observe(container);
   } else if (clip.type === 'link' && clip.thumb) {
     const img = document.createElement('img');
@@ -1885,6 +1903,7 @@ function openProject(id) {
   // Carrusel horizontal con todas las piezas del proyecto — mismo componente
   // .video-card/.video-container (altura fija + ancho auto) que Campañas/Realización
   const carousel = document.getElementById('pj-carousel');
+  carousel.querySelectorAll('.video-container').forEach(c => lazyVideoObserver.unobserve(c));
   carousel.innerHTML = '';
   p.clips.forEach(clip => {
     const card = makeVideoCard({
@@ -1962,10 +1981,8 @@ function closeVideoModal() {
 
 function closeProject() {
   document.getElementById('project-overlay').classList.remove('open');
-  // Pause all iframes
-  document.querySelectorAll('#project-overlay iframe').forEach(f => {
-    f.src = f.src; // Reset to stop playback
-  });
+  // Descarga los reproductores del carrusel para detener la reproducción
+  document.querySelectorAll('#project-overlay .video-container').forEach(unloadPreview);
 }
 
 /* ═══════════════════════════════════════
