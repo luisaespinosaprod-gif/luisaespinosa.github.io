@@ -172,7 +172,7 @@ const SOCIAL=[
 
 const url=(id,h)=>id.startsWith('yt:')?`https://www.youtube.com/embed/${id.slice(3)}?autoplay=1&rel=0`:`https://player.vimeo.com/video/${id}?${h?`h=${h}&`:''}autoplay=1&title=0&byline=0&portrait=0`;
 const video=([img,id,h],r,alt)=>`<a class="video" style="--r:${r||'9/16'}" href="${url(id,h)}" target="_blank" rel="noopener" data-v aria-label="Reproducir ${alt}"><img src="assets/img/${img}.jpg" alt=""></a>`;
-const ficha=p=>`<a href="#${p.id}"><img src="assets/img/${p.portada}.jpg" alt="" style="aspect-ratio:${p.r}"><h2>${p.titulo}</h2><p class="dato">${p.tipo}, ${p.anio}</p></a>`;
+const ficha=p=>`<a href="#${p.id}" style="order:${PROYECTOS.indexOf(p)}"><img src="assets/img/${p.portada}.jpg" alt="" style="aspect-ratio:${p.r}"><h2>${p.titulo}</h2><p class="dato">${p.tipo}, ${p.anio}</p></a>`;
 const tira=a=>`<div>${a.map(i=>`<img src="assets/img/${i}.jpg" alt="">`).join('')}</div>`;
 
 const PAGINAS={
